@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Brazil CLT Vacation & Abono Pecuniário Calculator — simulate 20 or 30 vacation days, constitutional 1/3 bonus, selling 10 days (tax-exempt Abono), INSS and 2025–2026 IRRF net payout offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR Férias &amp; Abono Calc">
+  <meta property="og:description" content="Calculate Brazilian CLT vacation (Férias), constitutional 1/3 bonus, tax-exempt Abono Pecuniário (selling 10 days), INSS &amp; IRRF net payout offline.">
+  <title>BR Férias &amp; Abono Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR Férias &amp; Abono Calc</strong>
+          <span class="region-badge" data-text="regionBadge">BR · CLT</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net vacation payout</span>
+        <span id="statusPill" class="status-pill" data-mode="sell">Abono tax-exempt</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netPayoutValue" dir="ltr">R$ 0,00</output>
+        <span id="abonoBadge" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="heroCompareLabel" class="muted"></span>
+        <strong id="heroCompareValue" class="num accent-text" dir="ltr">R$ 0,00</strong>
+      </div>
+      <div class="compare-strip">
+        <div class="cmp-cell">
+          <span id="cmpNoSellLabel" data-text="cmpNoSellTitle">Full rest (no sale)</span>
+          <strong id="cmpNoSellNet" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="cmp-cell">
+          <span id="cmpSellLabel" data-text="cmpSellTitle">With Abono (1/3 sold)</span>
+          <strong id="cmpSellNet" class="num accent-text" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="cmp-cell">
+          <span data-text="cmpTaxSavedTitle">Tax saved on receipt</span>
+          <strong id="cmpTaxSaved" class="num gold-text" dir="ltr">+R$ 0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="entitledLabel">CLT vacation entitlement</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-days="30" data-text="days30">30 days (Standard CLT)</button>
+          <button type="button" class="mode-btn" data-days="20" data-text="days20">20 days (Art. 130 / reduced)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="abonoModeLabel">Sell 1/3 of days (Abono Pecuniário)</span>
+        <div class="mode-row" role="group">
+          <button type="button" id="sellOffBtn" class="mode-btn" data-sell="0"></button>
+          <button type="button" id="sellOnBtn" class="mode-btn" data-sell="1"></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="salary" class="label" data-text="salaryLabel">Gross monthly salary (BRL)</label>
+          <div class="stepper">
+            <button id="salaryDown" type="button" aria-label="-250">−250</button>
+            <input id="salary" type="number" inputmode="decimal" min="500" max="100000" step="50" value="4500">
+            <button id="salaryUp" type="button" aria-label="+250">+250</button>
+          </div>
+          <input id="salaryRange" type="range" min="1500" max="20000" step="50" value="4500" aria-label="Gross monthly salary slider">
+        </div>
+
+        <div class="field">
+          <label for="dependents" class="label" data-text="dependentsLabel">IRRF dependents</label>
+          <div class="stepper">
+            <button id="depDown" type="button" aria-label="-1">−1</button>
+            <input id="dependents" type="number" inputmode="numeric" min="0" max="15" step="1" value="0">
+            <button id="depUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <button id="advance13Btn" type="button" class="toggle-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            <span data-text="advance13Label">Advance 50% of 13th salary</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Vacation Receipt Comparison</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net vacation</span></span>
+          <span class="leg-item"><i class="swatch swatch-abono"></i><span data-text="legendAbono">Tax-free Abono</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">INSS + IRRF</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="compareSvg" viewBox="0 0 640 164" role="img" aria-label="Vacation payout comparison chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span id="bdRestLabel">Férias + 1/3</span>
+          <strong id="bdTaxableGross" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdAbonoLabel">Abono + 1/3 (isento)</span>
+          <strong id="bdAbonoTotal" class="num gold-text" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdDeductionsLabel">INSS + IRRF</span>
+          <strong id="bdDeductions" class="num danger-text" dir="ltr">−R$ 0,00</strong>
+          <small id="bdTaxSplit" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMonthPayLabel">Worked days pay (month)</span>
+          <strong id="bdWorkedPay" class="num" dir="ltr">R$ 0,00</strong>
+          <small id="bdMonthNote" class="muted"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">INSS &amp; IRRF Table Year</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 (Lei 15.270 up to R$ 5k exempt + INSS Portaria 13/2026)</button>
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 (Prior table + INSS Portaria 6/2025)</button>
+      </div>
+      <p data-text="taxRuleNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="br-ferias-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-ferias-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
