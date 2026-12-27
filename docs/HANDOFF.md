@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-ferias-calc
 ## 已知限制與下一步
 - 本試算以標準 CLT 月薪計算（未計入加班費／夜班津貼平均、特殊企業協議或跨月拆分兩段休假之細部邊界）。
 - 待 GH 發布員統一建倉推送與上線後，轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T00:45:40.999Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/br-ferias-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/br-ferias-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs br-ferias-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
