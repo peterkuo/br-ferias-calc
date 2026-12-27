@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Brazil CLT Vacation & Abono Pecuniário Calculator — simulate 20 or 30 vacation days, constitutional 1/3 bonus, selling 10 days (tax-exempt Abono), INSS and 2025–2026 IRRF net payout offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR Férias &amp; Abono Calc">
+  <meta property="og:description" content="Calculate Brazilian CLT vacation (Férias), constitutional 1/3 bonus, tax-exempt Abono Pecuniário (selling 10 days), INSS &amp; IRRF net payout offline.">
+  <title>BR Férias &amp; Abono Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #20583c;
+  --accent-soft: #e4efe9;
+  --gold: #a66d0f;
+  --gold-soft: #fbf2de;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.status-pill[data-mode="rest"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netPayoutValue {
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+.gold-text { color: var(--gold) }
+.danger-text { color: var(--danger) }
+
+.compare-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cmp-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.cmp-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.cmp-cell strong {
+  font-size: 0.94rem;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.toggle-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-abono { background: #c48a1d }
+.swatch-tax { background: var(--danger) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#compareSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .compare-strip { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR Férias &amp; Abono Calc</strong>
+          <span class="region-badge" data-text="regionBadge">BR · CLT</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net vacation payout</span>
+        <span id="statusPill" class="status-pill" data-mode="sell">Abono tax-exempt</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netPayoutValue" dir="ltr">R$ 0,00</output>
+        <span id="abonoBadge" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="heroCompareLabel" class="muted"></span>
+        <strong id="heroCompareValue" class="num accent-text" dir="ltr">R$ 0,00</strong>
+      </div>
+      <div class="compare-strip">
+        <div class="cmp-cell">
+          <span id="cmpNoSellLabel" data-text="cmpNoSellTitle">Full rest (no sale)</span>
+          <strong id="cmpNoSellNet" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="cmp-cell">
+          <span id="cmpSellLabel" data-text="cmpSellTitle">With Abono (1/3 sold)</span>
+          <strong id="cmpSellNet" class="num accent-text" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="cmp-cell">
+          <span data-text="cmpTaxSavedTitle">Tax saved on receipt</span>
+          <strong id="cmpTaxSaved" class="num gold-text" dir="ltr">+R$ 0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="entitledLabel">CLT vacation entitlement</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-days="30" data-text="days30">30 days (Standard CLT)</button>
+          <button type="button" class="mode-btn" data-days="20" data-text="days20">20 days (Art. 130 / reduced)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="abonoModeLabel">Sell 1/3 of days (Abono Pecuniário)</span>
+        <div class="mode-row" role="group">
+          <button type="button" id="sellOffBtn" class="mode-btn" data-sell="0"></button>
+          <button type="button" id="sellOnBtn" class="mode-btn" data-sell="1"></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="salary" class="label" data-text="salaryLabel">Gross monthly salary (BRL)</label>
+          <div class="stepper">
+            <button id="salaryDown" type="button" aria-label="-250">−250</button>
+            <input id="salary" type="number" inputmode="decimal" min="500" max="100000" step="50" value="4500">
+            <button id="salaryUp" type="button" aria-label="+250">+250</button>
+          </div>
+          <input id="salaryRange" type="range" min="1500" max="20000" step="50" value="4500" aria-label="Gross monthly salary slider">
+        </div>
+
+        <div class="field">
+          <label for="dependents" class="label" data-text="dependentsLabel">IRRF dependents</label>
+          <div class="stepper">
+            <button id="depDown" type="button" aria-label="-1">−1</button>
+            <input id="dependents" type="number" inputmode="numeric" min="0" max="15" step="1" value="0">
+            <button id="depUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <button id="advance13Btn" type="button" class="toggle-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            <span data-text="advance13Label">Advance 50% of 13th salary</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Vacation Receipt Comparison</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net vacation</span></span>
+          <span class="leg-item"><i class="swatch swatch-abono"></i><span data-text="legendAbono">Tax-free Abono</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">INSS + IRRF</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="compareSvg" viewBox="0 0 640 164" role="img" aria-label="Vacation payout comparison chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span id="bdRestLabel">Férias + 1/3</span>
+          <strong id="bdTaxableGross" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdAbonoLabel">Abono + 1/3 (isento)</span>
+          <strong id="bdAbonoTotal" class="num gold-text" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdDeductionsLabel">INSS + IRRF</span>
+          <strong id="bdDeductions" class="num danger-text" dir="ltr">−R$ 0,00</strong>
+          <small id="bdTaxSplit" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMonthPayLabel">Worked days pay (month)</span>
+          <strong id="bdWorkedPay" class="num" dir="ltr">R$ 0,00</strong>
+          <small id="bdMonthNote" class="muted"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">INSS &amp; IRRF Table Year</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 (Lei 15.270 up to R$ 5k exempt + INSS Portaria 13/2026)</button>
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 (Prior table + INSS Portaria 6/2025)</button>
+      </div>
+      <p data-text="taxRuleNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-ferias-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Brazil-specific app: UI supports Portuguese (pt) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "BR Férias & Abono Calc",
+    "regionBadge": "BR · CLT",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & CLT Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Net vacation receipt payout",
+    "pillAbono": "Abono tax-exempt ({sold}d sold)",
+    "pillRest": "Full {rest}d rest (no sale)",
+    "abonoBadgeActive": "Includes {amount} tax-free Abono",
+    "abonoBadgeOff": "Selling {sold}d saves {saved} in taxes",
+    "heroCompareLabelSell": "Total month (receipt + {sold}d worked)",
+    "heroCompareLabelRest": "Extra receipt cash if selling {sold}d",
+    "cmpNoSellTitle": "{days}d rest (no sale)",
+    "cmpSellTitle": "{rest}d + {sold}d Abono",
+    "cmpTaxSavedTitle": "Tax saved (INSS+IRRF)",
+    "entitledLabel": "CLT vacation entitlement",
+    "days30": "30 days (Standard CLT)",
+    "days20": "20 days (Art. 130 / reduced)",
+    "abonoModeLabel": "Sell 1/3 of days (Abono Pecuniário)",
+    "sellOffText": "No sale ({days}d rest)",
+    "sellOnText": "Sell {sold}d ({rest}d rest + {sold}d tax-free)",
+    "salaryLabel": "Gross monthly salary (BRL)",
+    "dependentsLabel": "IRRF dependents",
+    "advance13Label": "Advance 50% of 13th salary",
+    "chartTitle": "Vacation Receipt Comparison",
+    "legendNet": "Taxable net",
+    "legendAbono": "Tax-free Abono",
+    "legendTax": "INSS + IRRF",
+    "chartNoSell": "No sale ({days}d)",
+    "chartSell": "Abono ({rest}d+{sold}d)",
+    "bdRestLabel": "Férias ({rest}d) + 1/3",
+    "bdAbonoLabel": "Abono ({sold}d) + 1/3",
+    "bdDeductionsLabel": "INSS + IRRF",
+    "bdTaxSplit": "INSS {inss} · IRRF {irrf}",
+    "bdMonthPayLabel": "Worked days (month)",
+    "bdMonthNoteOn": "For {sold}d worked on return",
+    "bdMonthNoteOff": "0d worked (full rest)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Brazil CLT 2025–2026 rules). Not official legal, tax, or accounting advice.",
+    "taxYearHeading": "INSS & IRRF Table Year",
+    "taxYear2026": "2026 (Lei 15.270 up to R$ 5k exempt + INSS Portaria 13/2026)",
+    "taxYear2025": "2025 (Prior table + INSS Portaria 6/2025)",
+    "taxRuleNote": "Under CLT Art. 143–144 and RFB ADI 28/2009, Abono Pecuniário (selling up to 1/3 of vacation days) and its 1/3 bonus are exempt from INSS and IRRF. Constitutional 1/3 on taken vacation days is subject to INSS (STF Tema 985) and IRRF (exclusive vacation calculation). 2026 applies Lei nº 15.270/2025 (full IRRF exemption up to R$ 5,000 and linear transition up to R$ 7,350).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Brazilian CLT labor & payroll rules (BR). Uses progressive INSS (2026/2025), IRRF with automatic choice between legal deductions and R$ 607.20 simplified discount, and Lei 15.270/2025 reducer. Local estimate only — confirm final payroll receipt with HR or an accountant.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "BR Férias & Abono Calc ({year})\nGross salary: {salary} · {mode}\nNet vacation receipt: {net} (Tax-free Abono: {abono})\nINSS: {inss} · IRRF: {irrf} · Tax saved vs no-sale: {saved}"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Férias e Abono CLT",
+    "regionBadge": "Brasil · CLT",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e Regras CLT",
+    "close": "Fechar",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
+    "heroLabel": "Líquido a receber no recibo de férias",
+    "pillAbono": "Abono isento ({sold}d vendidos)",
+    "pillRest": "Descanso total ({rest}d)",
+    "abonoBadgeActive": "Inclui {amount} de Abono isento",
+    "abonoBadgeOff": "Vender {sold}d economiza {saved} em impostos",
+    "heroCompareLabelSell": "Total do mês (recibo + {sold}d trabalhados)",
+    "heroCompareLabelRest": "Ganho extra no recibo vendendo {sold}d",
+    "cmpNoSellTitle": "{days}d descanso (sem venda)",
+    "cmpSellTitle": "{rest}d + {sold}d Abono",
+    "cmpTaxSavedTitle": "Economia (INSS+IRRF)",
+    "entitledLabel": "Direito de férias (CLT)",
+    "days30": "30 dias (CLT padrão)",
+    "days20": "20 dias (Art. 130 / reduzido)",
+    "abonoModeLabel": "Vender 1/3 das férias (Abono Pecuniário)",
+    "sellOffText": "Não vender ({days}d de descanso)",
+    "sellOnText": "Vender {sold}d ({rest}d gozo + {sold}d isento)",
+    "salaryLabel": "Salário bruto mensal (R$)",
+    "dependentsLabel": "Dependentes (IRRF)",
+    "advance13Label": "Adiantar 50% do 13º salário",
+    "chartTitle": "Comparativo do Recibo de Férias",
+    "legendNet": "Líquido tributável",
+    "legendAbono": "Abono isento",
+    "legendTax": "INSS + IRRF",
+    "chartNoSell": "Sem venda ({days}d)",
+    "chartSell": "Abono ({rest}d+{sold}d)",
+    "bdRestLabel": "Férias ({rest}d) + 1/3",
+    "bdAbonoLabel": "Abono ({sold}d) + 1/3",
+    "bdDeductionsLabel": "INSS + IRRF",
+    "bdTaxSplit": "INSS {inss} · IRRF {irrf}",
+    "bdMonthPayLabel": "Dias trabalhados no mês",
+    "bdMonthNoteOn": "Pelos {sold}d trabalhados no retorno",
+    "bdMonthNoteOff": "0d trabalhado (descanso total)",
+    "copySummary": "Copiar resumo",
+    "reset": "Restaurar",
+    "copied": "Resumo copiado.",
+    "copyFallback": "Falha ao copiar. Selecione e copie os valores da tela.",
+    "resetDone": "Valores restaurados.",
+    "undo": "Desfazer",
+    "disclaimerShort": "Apenas simulação local (regras CLT Brasil 2025–2026). Não substitui orientação jurídica, fiscal ou contábil.",
+    "taxYearHeading": "Tabela INSS e IRRF",
+    "taxYear2026": "2026 (Lei 15.270 isenção até R$ 5 mil + INSS Portaria 13/2026)",
+    "taxYear2025": "2025 (Tabela anterior + INSS Portaria 6/2025)",
+    "taxRuleNote": "Pela CLT (art. 143–144) e ADI RFB nº 28/2009, o Abono Pecuniário (venda de até 1/3 das férias) e seu terço são isentos de INSS e IRRF. Já o terço constitucional sobre os dias gozados sofre incidência de INSS (Tema 985/STF) e IRRF em separado. Em 2026 aplica-se a Lei nº 15.270/2025 (isenção total de IRRF até R$ 5.000 e redução gradual até R$ 7.350).",
+    "regionHeading": "Região Aplicável e Aviso Legal",
+    "regionNotice": "Ferramenta exclusiva para regras trabalhistas e tributárias da CLT no Brasil (BR). Usa INSS progressivo (2026/2025), IRRF com escolha automática entre deduções legais ou desconto simplificado de R$ 607,20 e redutor da Lei 15.270/2025. Apenas estimativa local — confira os valores finais com o RH ou contador.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "summaryTemplate": "Férias e Abono CLT ({year})\nSalário bruto: {salary} · {mode}\nLíquido no recibo: {net} (Abono isento: {abono})\nINSS: {inss} · IRRF: {irrf} · Economia de impostos vs sem venda: {saved}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Brazilian CLT Férias & Abono Pecuniário calculation engine (2026 & 2025 tables).
+// All monetary values are in BRL (R$) rounded to 2 decimal places (centavos).
+const TAX_YEARS = ['2026', '2025'];
+const ENTITLED_OPTIONS = [30, 20];
+
+const INSS_TABLES = {
+  '2026': {
+    // Portaria Interministerial MPS/MF nº 13/2026 (salário mínimo R$ 1.621,00, teto R$ 8.475,55)
+    ceiling: 8475.55,
+    brackets: [
+      { upTo: 1621.00, rate: 0.075 },
+      { upTo: 2902.84, rate: 0.09 },
+      { upTo: 4354.27, rate: 0.12 },
+      { upTo: 8475.55, rate: 0.14 }
+    ]
+  },
+  '2025': {
+    // Portaria Interministerial MPS/MF nº 6/2025 (salário mínimo R$ 1.518,00, teto R$ 8.157,41)
+    ceiling: 8157.41,
+    brackets: [
+      { upTo: 1518.00, rate: 0.075 },
+      { upTo: 2793.88, rate: 0.09 },
+      { upTo: 4190.83, rate: 0.12 },
+      { upTo: 8157.41, rate: 0.14 }
+    ]
+  }
+};
+
+const IRRF_BRACKETS = [
+  { upTo: 2428.80, rate: 0, deduct: 0 },
+  { upTo: 2826.65, rate: 0.075, deduct: 182.16 },
+  { upTo: 3751.05, rate: 0.15, deduct: 394.16 },
+  { upTo: 4664.68, rate: 0.225, deduct: 675.49 },
+  { upTo: Infinity, rate: 0.275, deduct: 908.73 }
+];
+
+const IRRF_DEPENDENT_DEDUCTION = 189.59;
+const IRRF_SIMPLIFIED_DISCOUNT = 607.20;
+
+function round2(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const salary = round2(clampNumber(input.salary, 500, 100000, 4500));
+  const entitledDays = Number(input.entitledDays) === 20 ? 20 : 30;
+  const sellOneThird = input.sellOneThird === undefined ? true : Boolean(input.sellOneThird);
+  const dependents = Math.round(clampNumber(input.dependents, 0, 15, 0));
+  const advance13 = Boolean(input.advance13);
+  const taxYear = input.taxYear === '2025' ? '2025' : '2026';
+  return { salary, entitledDays, sellOneThird, dependents, advance13, taxYear };
+}
+
+function computeInss(baseGross, taxYear = '2026') {
+  const base = Math.max(0, Number(baseGross) || 0);
+  if (base <= 0) return 0;
+  const table = INSS_TABLES[taxYear] || INSS_TABLES['2026'];
+  const capped = Math.min(base, table.ceiling);
+  let prev = 0;
+  let total = 0;
+  for (const b of table.brackets) {
+    if (capped <= prev) break;
+    const slice = Math.min(capped, b.upTo) - prev;
+    if (slice > 0) total += slice * b.rate;
+    prev = b.upTo;
+  }
+  return round2(total);
+}
+
+function computeIrrf(taxableGross, inss, dependents = 0, taxYear = '2026') {
+  const gross = Math.max(0, Number(taxableGross) || 0);
+  if (gross <= 0) {
+    return { irrf: 0, base: 0, usedSimplified: false, redutorApplied: 0 };
+  }
+  const legalDeduction = Math.max(0, Number(inss) || 0) + Math.max(0, dependents) * IRRF_DEPENDENT_DEDUCTION;
+  const usedSimplified = IRRF_SIMPLIFIED_DISCOUNT > legalDeduction;
+  const deduction = usedSimplified ? IRRF_SIMPLIFIED_DISCOUNT : legalDeduction;
+  const base = Math.max(0, round2(gross - deduction));
+
+  let rawIrrf = 0;
+  for (const b of IRRF_BRACKETS) {
+    if (base <= b.upTo) {
+      rawIrrf = Math.max(0, round2(base * b.rate - b.deduct));
+      break;
+    }
+  }
+
+  // Lei nº 15.270/2025 (valid from Jan 2026): full IRRF exemption up to R$ 5,000 and linear transition up to R$ 7,350.
+  let redutor = 0;
+  if (taxYear === '2026' && rawIrrf > 0) {
+    if (gross <= 5000.00) {
+      redutor = Math.min(rawIrrf, 312.89);
+    } else if (gross <= 7350.00) {
+      redutor = Math.max(0, Math.min(rawIrrf, round2(978.62 - 0.133145 * gross)));
+    }
+  }
+
+  const irrf = Math.max(0, round2(rawIrrf - redutor));
+  return { irrf, base, usedSimplified, redutorApplied: round2(redutor) };
+}
+
+function evaluateFerias(input = {}) {
+  const cfg = normalizeConfig(input);
+  const soldDays = cfg.sellOneThird ? Math.floor(cfg.entitledDays / 3) : 0;
+  const restDays = cfg.entitledDays - soldDays;
+  const daySalary = cfg.salary / 30;
+
+  const feriasBase = round2(daySalary * restDays);
+  const tercoBase = round2(feriasBase / 3);
+  const taxableGross = round2(feriasBase + tercoBase);
+
+  // Abono Pecuniário (Art. 143/144 CLT + ADI RFB 28/2009): 1/3 sold days + constitutional 1/3 on abono, tax-exempt.
+  const abonoBase = round2(daySalary * soldDays);
+  const abonoTerco = round2(abonoBase / 3);
+  const abonoTotal = round2(abonoBase + abonoTerco);
+
+  const inss = computeInss(taxableGross, cfg.taxYear);
+  const irrfInfo = computeIrrf(taxableGross, inss, cfg.dependents, cfg.taxYear);
+  const advance13Amount = cfg.advance13 ? round2(cfg.salary * 0.5) : 0;
+
+  const totalGross = round2(taxableGross + abonoTotal + advance13Amount);
+  const totalDeductions = round2(inss + irrfInfo.irrf);
+  const netPayout = round2(totalGross - totalDeductions);
+  const workedDaysSalary = round2(daySalary * soldDays);
+
+  return {
+    config: cfg,
+    entitledDays: cfg.entitledDays,
+    restDays,
+    soldDays,
+    feriasBase,
+    tercoBase,
+    taxableGross,
+    abonoBase,
+    abonoTerco,
+    abonoTotal,
+    advance13Amount,
+    inss,
+    irrf: irrfInfo.irrf,
+    irrfBase: irrfInfo.base,
+    usedSimplified: irrfInfo.usedSimplified,
+    redutorApplied: irrfInfo.redutorApplied,
+    totalGross,
+    totalDeductions,
+    netPayout,
+    workedDaysSalary
+  };
+}
+
+function compareFeriasOptions(input = {}) {
+  const cfg = normalizeConfig(input);
+  const current = evaluateFerias(cfg);
+  const noSell = evaluateFerias({ ...cfg, sellOneThird: false });
+  const withSell = evaluateFerias({ ...cfg, sellOneThird: true });
+  const taxSaved = round2(noSell.totalDeductions - withSell.totalDeductions);
+  const receiptGain = round2(withSell.netPayout - noSell.netPayout);
+  return {
+    config: cfg,
+    current,
+    noSell,
+    withSell,
+    taxSaved,
+    receiptGain
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEARS,
+    ENTITLED_OPTIONS,
+    INSS_TABLES,
+    IRRF_BRACKETS,
+    IRRF_DEPENDENT_DEDUCTION,
+    IRRF_SIMPLIFIED_DISCOUNT,
+    round2,
+    normalizeConfig,
+    computeInss,
+    computeIrrf,
+    evaluateFerias,
+    compareFeriasOptions
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'br-ferias-calc.language';
+const stateKey = 'br-ferias-calc.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  salary: 4500,
+  entitledDays: 30,
+  sellOneThird: true,
+  dependents: 0,
+  advance13: false,
+  taxYear: '2026'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:br-ferias-calc:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:br-ferias-calc:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:br-ferias-calc:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatBrl(amount) {
+  const n = Number(amount) || 0;
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatBrlShort(amount) {
+  const n = Math.round(Number(amount) || 0);
+  if (n >= 1000) {
+    return 'R$ ' + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1).replace('.', ',') + 'k';
+  }
+  return 'R$ ' + n;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'br-ferias-calc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:br-ferias-calc:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:br-ferias-calc:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(cmp) {
+  const svg = el('compareSvg');
+  if (!svg) return;
+  const t = messages[currentLang()];
+  const W = 640;
+  const H = 164;
+  const padL = 132;
+  const padR = 96;
+  const plotW = W - padL - padR;
+
+  const { noSell, withSell } = cmp;
+  const maxVal = Math.max(noSell.totalGross, withSell.totalGross, 100);
+  const wOf = val => Math.max(0, (val / maxVal) * plotW);
+
+  const sold = withSell.soldDays;
+  const rows = [
+    {
+      label: t.chartNoSell.replace('{days}', String(noSell.entitledDays)),
+      netTaxable: round2(noSell.netPayout),
+      abono: 0,
+      tax: noSell.totalDeductions,
+      totalNet: noSell.netPayout,
+      active: !cmp.config.sellOneThird,
+      y: 26
+    },
+    {
+      label: t.chartSell.replace('{rest}', String(withSell.restDays)).replace('{sold}', String(sold)),
+      netTaxable: round2(withSell.netPayout - withSell.abonoTotal),
+      abono: withSell.abonoTotal,
+      tax: withSell.totalDeductions,
+      totalNet: withSell.netPayout,
+      active: cmp.config.sellOneThird,
+      y: 92
+    }
+  ];
+
+  const nodes = [];
+
+  // Subtle vertical gridlines
+  for (const frac of [0.25, 0.5, 0.75, 1]) {
+    const gx = padL + plotW * frac;
+    nodes.push(svgEl('line', {
+      x1: gx, y1: 14, x2: gx, y2: H - 24,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: gx, y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, formatBrlShort(maxVal * frac)));
+  }
+
+  for (const row of rows) {
+    const barH = 34;
+    const xNet = padL;
+    const wNet = wOf(row.netTaxable);
+    const wAbono = wOf(row.abono);
+    const wTax = wOf(row.tax);
+
+    if (row.active) {
+      nodes.push(svgEl('rect', {
+        x: 8, y: row.y - 8, width: W - 16, height: barH + 16, rx: 10,
+        fill: '#e4efe9', 'fill-opacity': 0.45
+      }));
+    }
+
+    nodes.push(svgEl('text', {
+      x: 16, y: row.y + barH / 2 + 4,
+      fill: row.active ? '#20583c' : '#5b665e',
+      'font-size': 12,
+      'font-weight': row.active ? 700 : 600
+    }, row.label));
+
+    if (wNet > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: xNet, y: row.y, width: wNet, height: barH, rx: 4,
+        fill: '#20583c'
+      }));
+    }
+    if (wAbono > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: xNet + wNet, y: row.y, width: wAbono, height: barH, rx: 4,
+        fill: '#c48a1d'
+      }));
+    }
+    if (wTax > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: xNet + wNet + wAbono, y: row.y, width: wTax, height: barH, rx: 4,
+        fill: '#a63429', 'fill-opacity': 0.78
+      }));
+    }
+
+    nodes.push(svgEl('text', {
+      x: padL + plotW + 8, y: row.y + barH / 2 + 4,
+      fill: row.active ? '#20583c' : '#252f28',
+      'font-size': 12,
+      'font-weight': 700
+    }, formatBrl(row.totalNet)));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const cmp = compareFeriasOptions(state);
+  const cur = cmp.current;
+  state = cmp.config;
+
+  const soldCap = Math.floor(state.entitledDays / 3);
+  const restIfSell = state.entitledDays - soldCap;
+
+  // Hero card
+  const pill = el('statusPill');
+  pill.dataset.mode = state.sellOneThird ? 'sell' : 'rest';
+  pill.textContent = state.sellOneThird
+    ? t.pillAbono.replace('{sold}', String(cur.soldDays))
+    : t.pillRest.replace('{rest}', String(cur.restDays));
+
+  el('netPayoutValue').textContent = formatBrl(cur.netPayout);
+  el('abonoBadge').textContent = state.sellOneThird
+    ? t.abonoBadgeActive.replace('{amount}', formatBrl(cur.abonoTotal))
+    : t.abonoBadgeOff.replace('{sold}', String(soldCap)).replace('{saved}', formatBrl(cmp.taxSaved));
+
+  if (state.sellOneThird) {
+    el('heroCompareLabel').textContent = t.heroCompareLabelSell.replace('{sold}', String(cur.soldDays));
+    el('heroCompareValue').textContent = formatBrl(cur.netPayout + cur.workedDaysSalary);
+  } else {
+    el('heroCompareLabel').textContent = t.heroCompareLabelRest.replace('{sold}', String(soldCap));
+    el('heroCompareValue').textContent = '+' + formatBrl(cmp.receiptGain);
+  }
+
+  // Comparison strip
+  el('cmpNoSellLabel').textContent = t.cmpNoSellTitle.replace('{days}', String(state.entitledDays));
+  el('cmpNoSellNet').textContent = formatBrl(cmp.noSell.netPayout);
+  el('cmpSellLabel').textContent = t.cmpSellTitle.replace('{rest}', String(restIfSell)).replace('{sold}', String(soldCap));
+  el('cmpSellNet').textContent = formatBrl(cmp.withSell.netPayout);
+  el('cmpTaxSaved').textContent = (cmp.taxSaved >= 0 ? '+' : '') + formatBrl(cmp.taxSaved);
+
+  // Mode buttons & labels
+  el('sellOffBtn').textContent = t.sellOffText.replace('{days}', String(state.entitledDays));
+  el('sellOnBtn').textContent = t.sellOnText.replace('{sold}', String(soldCap)).replace('{rest}', String(restIfSell));
+
+  for (const btn of document.querySelectorAll('[data-days]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === state.entitledDays));
+  }
+  for (const btn of document.querySelectorAll('[data-sell]')) {
+    const active = (btn.dataset.sell === '1') === state.sellOneThird;
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  for (const btn of document.querySelectorAll('[data-tax-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.taxYear === state.taxYear));
+  }
+  el('advance13Btn').setAttribute('aria-pressed', String(state.advance13));
+
+  // Inputs sync
+  const salInput = el('salary');
+  if (document.activeElement !== salInput) salInput.value = String(state.salary);
+  el('salaryRange').value = String(Math.min(20000, Math.max(1500, state.salary)));
+
+  const depInput = el('dependents');
+  if (document.activeElement !== depInput) depInput.value = String(state.dependents);
+
+  // Breakdown cells
+  el('bdRestLabel').textContent = t.bdRestLabel.replace('{rest}', String(cur.restDays));
+  el('bdTaxableGross').textContent = formatBrl(cur.taxableGross);
+  el('bdAbonoLabel').textContent = t.bdAbonoLabel.replace('{sold}', String(cur.soldDays));
+  el('bdAbonoTotal').textContent = formatBrl(cur.abonoTotal);
+  el('bdDeductions').textContent = '−' + formatBrl(cur.totalDeductions);
+  el('bdTaxSplit').textContent = t.bdTaxSplit
+    .replace('{inss}', formatBrl(cur.inss))
+    .replace('{irrf}', formatBrl(cur.irrf));
+  el('bdWorkedPay').textContent = formatBrl(cur.workedDaysSalary);
+  el('bdMonthNote').textContent = cur.soldDays > 0
+    ? t.bdMonthNoteOn.replace('{sold}', String(cur.soldDays))
+    : t.bdMonthNoteOff;
+
+  renderChart(cmp);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-days]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, entitledDays: Number(btn.dataset.days) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-sell]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, sellOneThird: btn.dataset.sell === '1' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-tax-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxYear: btn.dataset.taxYear });
+    saveState();
+    render();
+  };
+}
+
+el('advance13Btn').onclick = () => {
+  state = normalizeConfig({ ...state, advance13: !state.advance13 });
+  saveState();
+  render();
+};
+
+function updateSalary(next) {
+  state = normalizeConfig({ ...state, salary: next });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => updateSalary(state.salary - 250);
+el('salaryUp').onclick = () => updateSalary(state.salary + 250);
+el('salary').oninput = () => {
+  const v = Number(el('salary').value);
+  if (Number.isFinite(v) && v >= 500) updateSalary(v);
+};
+el('salary').onblur = () => { el('salary').value = String(state.salary); };
+el('salaryRange').oninput = () => updateSalary(Number(el('salaryRange').value));
+
+function updateDependents(next) {
+  state = normalizeConfig({ ...state, dependents: next });
+  saveState();
+  render();
+}
+
+el('depDown').onclick = () => updateDependents(state.dependents - 1);
+el('depUp').onclick = () => updateDependents(state.dependents + 1);
+el('dependents').oninput = () => {
+  const v = Number(el('dependents').value);
+  if (Number.isFinite(v) && v >= 0) updateDependents(v);
+};
+el('dependents').onblur = () => { el('dependents').value = String(state.dependents); };
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const cur = evaluateFerias(state);
+  const cmp = compareFeriasOptions(state);
+  const modeLabel = state.sellOneThird
+    ? t.sellOnText.replace('{sold}', String(cur.soldDays)).replace('{rest}', String(cur.restDays))
+    : t.sellOffText.replace('{days}', String(cur.entitledDays));
+  const text = t.summaryTemplate
+    .replace('{year}', state.taxYear)
+    .replace('{salary}', formatBrl(state.salary))
+    .replace('{mode}', modeLabel)
+    .replace('{net}', formatBrl(cur.netPayout))
+    .replace('{abono}', formatBrl(cur.abonoTotal))
+    .replace('{inss}', formatBrl(cur.inss))
+    .replace('{irrf}', formatBrl(cur.irrf))
+    .replace('{saved}', formatBrl(cmp.taxSaved));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'br-ferias-calc-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

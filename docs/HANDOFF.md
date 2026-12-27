@@ -5,7 +5,7 @@
 - **Slug / Repo**：`br-ferias-calc` / `peterkuo/br-ferias-calc`
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`BR`**（公開清單 `webApps` 標記 `data-region="BR"`）。
 - **語系政策**：Beta 期產品內文 UI 提供 `pt` + `en`（其餘首選語系自動回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附巴西地區標示。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）。
 - **雙導流按鈕**：`#moreApps` 置於「？」彈窗底部（`#feedback` 旁）；依 R053 純個人試算定位，將 `#share` 置於「？」彈窗頂端。
 
 ## 預覽編號與離線單檔
@@ -55,3 +55,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-ferias-calc
 - **正式網址**：https://peterkuo.github.io/br-ferias-calc/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs br-ferias-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 修繕紀錄（v002）
+- 將 `app.js` 內 32 處單次 `.replace('{...}', ...)` 全數改為 `.replaceAll('{...}', ...)`，修復綠色 Abono 按鈕重複佔位符 `Sell 10d (20d rest + {sold}d tax-free)` 裸露問題（R128/R149）與全部 10 筆 lint 錯誤；核對 `en` / `pt` 鍵集合與佔位符完全一致。
+- 補上全域 `[hidden] { display: none !important; }`（R105）與 `#toast:not(:popover-open):not(.show) { display: none; }`（R154）。
+- 升版至 `v002`、重建 `offline.html`、封存 `history/v001.html`；`verify.mjs` 19/19、`stability-lint` 0 error、`stability-smoke` 通過。

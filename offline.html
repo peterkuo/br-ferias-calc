@@ -33,6 +33,7 @@
 }
 
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 40px }
@@ -557,6 +558,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   opacity: 0;
   transition: opacity .18s ease;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 #toast:popover-open, #toast.show { opacity: 1 }
 #toast.has-action { pointer-events: auto }
 #undoBtn[hidden] { display: none }
@@ -778,7 +780,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1363,7 +1365,7 @@ function renderChart(cmp) {
   const sold = withSell.soldDays;
   const rows = [
     {
-      label: t.chartNoSell.replace('{days}', String(noSell.entitledDays)),
+      label: t.chartNoSell.replaceAll('{days}', String(noSell.entitledDays)),
       netTaxable: round2(noSell.netPayout),
       abono: 0,
       tax: noSell.totalDeductions,
@@ -1372,7 +1374,7 @@ function renderChart(cmp) {
       y: 26
     },
     {
-      label: t.chartSell.replace('{rest}', String(withSell.restDays)).replace('{sold}', String(sold)),
+      label: t.chartSell.replaceAll('{rest}', String(withSell.restDays)).replaceAll('{sold}', String(sold)),
       netTaxable: round2(withSell.netPayout - withSell.abonoTotal),
       abono: withSell.abonoTotal,
       tax: withSell.totalDeductions,
@@ -1461,32 +1463,32 @@ function render() {
   const pill = el('statusPill');
   pill.dataset.mode = state.sellOneThird ? 'sell' : 'rest';
   pill.textContent = state.sellOneThird
-    ? t.pillAbono.replace('{sold}', String(cur.soldDays))
-    : t.pillRest.replace('{rest}', String(cur.restDays));
+    ? t.pillAbono.replaceAll('{sold}', String(cur.soldDays))
+    : t.pillRest.replaceAll('{rest}', String(cur.restDays));
 
   el('netPayoutValue').textContent = formatBrl(cur.netPayout);
   el('abonoBadge').textContent = state.sellOneThird
-    ? t.abonoBadgeActive.replace('{amount}', formatBrl(cur.abonoTotal))
-    : t.abonoBadgeOff.replace('{sold}', String(soldCap)).replace('{saved}', formatBrl(cmp.taxSaved));
+    ? t.abonoBadgeActive.replaceAll('{amount}', formatBrl(cur.abonoTotal))
+    : t.abonoBadgeOff.replaceAll('{sold}', String(soldCap)).replaceAll('{saved}', formatBrl(cmp.taxSaved));
 
   if (state.sellOneThird) {
-    el('heroCompareLabel').textContent = t.heroCompareLabelSell.replace('{sold}', String(cur.soldDays));
+    el('heroCompareLabel').textContent = t.heroCompareLabelSell.replaceAll('{sold}', String(cur.soldDays));
     el('heroCompareValue').textContent = formatBrl(cur.netPayout + cur.workedDaysSalary);
   } else {
-    el('heroCompareLabel').textContent = t.heroCompareLabelRest.replace('{sold}', String(soldCap));
+    el('heroCompareLabel').textContent = t.heroCompareLabelRest.replaceAll('{sold}', String(soldCap));
     el('heroCompareValue').textContent = '+' + formatBrl(cmp.receiptGain);
   }
 
   // Comparison strip
-  el('cmpNoSellLabel').textContent = t.cmpNoSellTitle.replace('{days}', String(state.entitledDays));
+  el('cmpNoSellLabel').textContent = t.cmpNoSellTitle.replaceAll('{days}', String(state.entitledDays));
   el('cmpNoSellNet').textContent = formatBrl(cmp.noSell.netPayout);
-  el('cmpSellLabel').textContent = t.cmpSellTitle.replace('{rest}', String(restIfSell)).replace('{sold}', String(soldCap));
+  el('cmpSellLabel').textContent = t.cmpSellTitle.replaceAll('{rest}', String(restIfSell)).replaceAll('{sold}', String(soldCap));
   el('cmpSellNet').textContent = formatBrl(cmp.withSell.netPayout);
   el('cmpTaxSaved').textContent = (cmp.taxSaved >= 0 ? '+' : '') + formatBrl(cmp.taxSaved);
 
   // Mode buttons & labels
-  el('sellOffBtn').textContent = t.sellOffText.replace('{days}', String(state.entitledDays));
-  el('sellOnBtn').textContent = t.sellOnText.replace('{sold}', String(soldCap)).replace('{rest}', String(restIfSell));
+  el('sellOffBtn').textContent = t.sellOffText.replaceAll('{days}', String(state.entitledDays));
+  el('sellOnBtn').textContent = t.sellOnText.replaceAll('{sold}', String(soldCap)).replaceAll('{rest}', String(restIfSell));
 
   for (const btn of document.querySelectorAll('[data-days]')) {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === state.entitledDays));
@@ -1509,17 +1511,17 @@ function render() {
   if (document.activeElement !== depInput) depInput.value = String(state.dependents);
 
   // Breakdown cells
-  el('bdRestLabel').textContent = t.bdRestLabel.replace('{rest}', String(cur.restDays));
+  el('bdRestLabel').textContent = t.bdRestLabel.replaceAll('{rest}', String(cur.restDays));
   el('bdTaxableGross').textContent = formatBrl(cur.taxableGross);
-  el('bdAbonoLabel').textContent = t.bdAbonoLabel.replace('{sold}', String(cur.soldDays));
+  el('bdAbonoLabel').textContent = t.bdAbonoLabel.replaceAll('{sold}', String(cur.soldDays));
   el('bdAbonoTotal').textContent = formatBrl(cur.abonoTotal);
   el('bdDeductions').textContent = '−' + formatBrl(cur.totalDeductions);
   el('bdTaxSplit').textContent = t.bdTaxSplit
-    .replace('{inss}', formatBrl(cur.inss))
-    .replace('{irrf}', formatBrl(cur.irrf));
+    .replaceAll('{inss}', formatBrl(cur.inss))
+    .replaceAll('{irrf}', formatBrl(cur.irrf));
   el('bdWorkedPay').textContent = formatBrl(cur.workedDaysSalary);
   el('bdMonthNote').textContent = cur.soldDays > 0
-    ? t.bdMonthNoteOn.replace('{sold}', String(cur.soldDays))
+    ? t.bdMonthNoteOn.replaceAll('{sold}', String(cur.soldDays))
     : t.bdMonthNoteOff;
 
   renderChart(cmp);
@@ -1591,17 +1593,17 @@ el('copySummary').onclick = async () => {
   const cur = evaluateFerias(state);
   const cmp = compareFeriasOptions(state);
   const modeLabel = state.sellOneThird
-    ? t.sellOnText.replace('{sold}', String(cur.soldDays)).replace('{rest}', String(cur.restDays))
-    : t.sellOffText.replace('{days}', String(cur.entitledDays));
+    ? t.sellOnText.replaceAll('{sold}', String(cur.soldDays)).replaceAll('{rest}', String(cur.restDays))
+    : t.sellOffText.replaceAll('{days}', String(cur.entitledDays));
   const text = t.summaryTemplate
-    .replace('{year}', state.taxYear)
-    .replace('{salary}', formatBrl(state.salary))
-    .replace('{mode}', modeLabel)
-    .replace('{net}', formatBrl(cur.netPayout))
-    .replace('{abono}', formatBrl(cur.abonoTotal))
-    .replace('{inss}', formatBrl(cur.inss))
-    .replace('{irrf}', formatBrl(cur.irrf))
-    .replace('{saved}', formatBrl(cmp.taxSaved));
+    .replaceAll('{year}', state.taxYear)
+    .replaceAll('{salary}', formatBrl(state.salary))
+    .replaceAll('{mode}', modeLabel)
+    .replaceAll('{net}', formatBrl(cur.netPayout))
+    .replaceAll('{abono}', formatBrl(cur.abonoTotal))
+    .replaceAll('{inss}', formatBrl(cur.inss))
+    .replaceAll('{irrf}', formatBrl(cur.irrf))
+    .replaceAll('{saved}', formatBrl(cmp.taxSaved));
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       await navigator.clipboard.writeText(text);
