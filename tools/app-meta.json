@@ -1,0 +1,68 @@
+{
+  "slug": "br-ferias-calc",
+  "region": "BR",
+  "modelFamily": "M04",
+  "defaultLang": "pt-BR",
+  "themeColor": "#166534",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Brazil Vacation & Abono Calc (2026)",
+  "displayNameZh": "巴西特休假與賣假試算 (2026)",
+  "shortName": "Férias CLT 2026",
+  "descriptionEn": "Calculate Brazil CLT vacation pay (Férias + 1/3 Constitucional, 5-30 split days), tax-free 10-day Abono Pecuniário, optional 50% 13th salary advance, 2026 INSS Portaria 13/2026, and 2026 IRRF Lei 15.270/2025 offline.",
+  "langs": ["pt-BR", "en", "zh-TW"],
+  "presets": {
+    "full30": {
+      "grossMonthlySalaryBrl": "3000.00",
+      "vacationDaysTaken": "30",
+      "sell10DaysAbono": "false",
+      "dependents": "0",
+      "advance13thSalary": "false"
+    },
+    "abono20": {
+      "grossMonthlySalaryBrl": "3000.00",
+      "vacationDaysTaken": "20",
+      "sell10DaysAbono": "true",
+      "dependents": "0",
+      "advance13thSalary": "false"
+    },
+    "split15": {
+      "grossMonthlySalaryBrl": "6000.00",
+      "vacationDaysTaken": "15",
+      "sell10DaysAbono": "false",
+      "dependents": "0",
+      "advance13thSalary": "false"
+    },
+    "high9k": {
+      "grossMonthlySalaryBrl": "9000.00",
+      "vacationDaysTaken": "20",
+      "sell10DaysAbono": "true",
+      "dependents": "0",
+      "advance13thSalary": "false"
+    }
+  },
+  "directoryNames": {
+    "en": "Brazil Vacation & Abono Calc",
+    "zh-TW": "巴西特休假與賣假試算",
+    "zh-CN": "巴西带薪年假与卖假计算",
+    "ja": "ブラジル有給・買上げ計算",
+    "ko": "브라질 연차·수당 계산기",
+    "es": "Vacaciones y Abono (Brasil)",
+    "pt": "Férias e Abono CLT (Brasil)",
+    "fr": "Congés et Abono (Brésil)",
+    "de": "Urlaub & Abono-Rechner (Brasilien)",
+    "it": "Ferie e Abono CLT (Brasile)",
+    "ru": "Отпуск и выплата (Бразилия)",
+    "tr": "İzin ve Abono Hesaplayıcı (Brezilya)",
+    "ar": "حاسبة الإجازة والبدل (البرازيل)",
+    "hi": "ब्राज़ील अवकाश व भुगतान कैलकुलेटर",
+    "bn": "ব্রাজিল ছুটি ও ভাতা ক্যালকুলেটর",
+    "id": "Kalkulator Cuti & Abono (Brasil)",
+    "vi": "Tính phép năm & bán phép (Brazil)",
+    "th": "คำนวณวันลาและค่าชดเชย (บราซิล)"
+  },
+  "lawScopeZh": "巴西 CLT 特休假薪資（5–30 天彈性分段休假、1/3 憲法加給、10 天免稅賣假 Abono Pecuniário、2026 INSS 累進表與 Lei 15.270/2025 IRRF 免稅減免）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "巴西 CLT 特休假與賣假試算（2026 INSS / IRRF / 5-30 天分段休假）即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（實領淨額、免稅賣假、INSS+IRRF 扣繳）與完整明細",
+  "phoneReasonZh": "行動裝置快速查核 2026 巴西 CLT 休假實領、賣假節稅與分段休假試算",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 巴西 CLT / INSS / IRRF 法規條文、明細與 A4 列印存檔"
+}

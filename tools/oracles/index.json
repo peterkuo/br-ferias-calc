@@ -1,0 +1,1214 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "br-ferias-calc",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "3,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "100000000",
+      "extra": [
+        [
+          "3000",
+          300000
+        ],
+        [
+          "3000.00",
+          300000
+        ],
+        [
+          "1621.00",
+          162100
+        ],
+        [
+          "0.01",
+          1
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "3000.123",
+          null
+        ]
+      ],
+      "basis": "BR-BRL-FERIAS: Strict positive BRL salary parser (0.01..1000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+    },
+    "fields": {
+      "salaryField": {
+        "field": "grossMonthlySalaryBrl",
+        "outputId": "taxableGross",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4500.00",
+          600000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-500.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "3,000.00",
+            null
+          ],
+          [
+            "3000.123",
+            null
+          ]
+        ],
+        "basis": "Monthly gross salary in BRL (0.01..1000000.00, ungrouped, <=2dp)"
+      },
+      "vacationDaysField": {
+        "field": "vacationDaysTaken",
+        "outputId": "taxableGross",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "15",
+          200000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "31",
+            null
+          ],
+          [
+            "15.5",
+            null
+          ],
+          [
+            "-5",
+            null
+          ]
+        ],
+        "basis": "CLT Art. 134 §1º split vacation days taken (integer 5..30)"
+      },
+      "sellAbonoField": {
+        "field": "sell10DaysAbono",
+        "outputId": "abonoTotal",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "false",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "CLT Art. 143 10-day Abono Pecuniário enum (false / true)"
+      },
+      "dependentsField": {
+        "field": "dependents",
+        "outputId": "netPayoutBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2",
+          363140
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "16",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ]
+        ],
+        "basis": "IRRF legal dependents count (integer 0..15)"
+      },
+      "advance13Field": {
+        "field": "advance13thSalary",
+        "outputId": "advance13Brl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "true",
+          150000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Lei 4.749/1965 50% 13th salary advance enum (false / true)"
+      }
+    },
+    "boundaries": {
+      "irrf5000ExemptionCliff": {
+        "field": "grossMonthlySalaryBrl",
+        "outputId": "irrfBrl",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "3749.97",
+          0
+        ],
+        "at": [
+          "3750.00",
+          0
+        ],
+        "after": [
+          "3750.03",
+          1
+        ],
+        "basis": "Lei 15.270/2025 full IRRF exemption up to R$ 5,000.00 taxable gross (salary R$ 3,750.00 * 4/3 = R$ 5,000.00 -> IRRF R$ 0.00; R$ 3,750.03 -> R$ 5,000.04 -> IRRF R$ 0.01)"
+      },
+      "inssCeilingCliff": {
+        "field": "grossMonthlySalaryBrl",
+        "outputId": "inssBrl",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "6350.00",
+          98685
+        ],
+        "at": [
+          "6356.66",
+          98809
+        ],
+        "after": [
+          "9000.00",
+          98809
+        ],
+        "basis": "2026 INSS Portaria 13/2026 ceiling at R$ 8,475.55 taxable gross (salary R$ 6,356.66 -> max INSS R$ 988.09)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 300000,
+        "oneThird": 100000,
+        "taxableGross": 400000,
+        "abonoTotal": 0,
+        "advance13Brl": 0,
+        "inssBrl": 36860,
+        "usedSimplified": true,
+        "irrfRedutorBrl": 11476,
+        "irrfBrl": 0,
+        "totalGrossBrl": 400000,
+        "totalDeductionsBrl": 36860,
+        "netPayoutBrl": 363140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1 (Default): R$ 3,000, 30d, no abono -> taxable R$ 4,000, INSS R$ 368.60, IRRF R$ 0, Net R$ 3,631.40 — 3000+1000=4000; INSS 368.60; IRRF exempt under Lei 15.270 (<=5k)"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "abonoDays": 10,
+        "vacBase": 200000,
+        "oneThird": 66667,
+        "taxableGross": 266667,
+        "abonoBase": 100000,
+        "abonoOneThird": 33333,
+        "abonoTotal": 133333,
+        "inssBrl": 21569,
+        "irrfBrl": 0,
+        "totalGrossBrl": 400000,
+        "totalDeductionsBrl": 21569,
+        "netPayoutBrl": 378431
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: R$ 3,000, 20d + 10d abono -> taxable R$ 2,666.67, abono R$ 1,333.33, INSS R$ 215.69, Net R$ 3,784.31 — 20d=2000+666.67; abono 10d=1000+333.33 tax-free; INSS 215.69"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "6000.00",
+        "vacationDaysTaken": "15",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 300000,
+        "oneThird": 100000,
+        "taxableGross": 400000,
+        "abonoTotal": 0,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "totalGrossBrl": 400000,
+        "netPayoutBrl": 363140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3 (Split 15d Fix): R$ 6,000, 15d, no abono -> taxable R$ 4,000, INSS R$ 368.60, Net R$ 3,631.40 — 6000*15/30=3000; +1/3=4000 (fixes legacy 20/30 coercion bug)"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "9000.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 600000,
+        "oneThird": 200000,
+        "taxableGross": 800000,
+        "abonoBase": 300000,
+        "abonoOneThird": 100000,
+        "abonoTotal": 400000,
+        "inssBrl": 92151,
+        "usedSimplified": false,
+        "irrfRedutorBrl": 0,
+        "irrfBrl": 103785,
+        "totalGrossBrl": 1200000,
+        "totalDeductionsBrl": 195936,
+        "netPayoutBrl": 1004064
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: R$ 9,000, 20d + 10d abono -> taxable R$ 8,000, abono R$ 4,000, INSS R$ 921.51, IRRF R$ 1,037.85, Net R$ 10,040.64 — 8000 taxable -> INSS 921.51, IRRF 1037.85; abono 4000 exempt"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "4500.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 450000,
+        "oneThird": 150000,
+        "taxableGross": 600000,
+        "abonoTotal": 0,
+        "inssBrl": 64151,
+        "usedSimplified": false,
+        "irrfRedutorBrl": 17975,
+        "irrfBrl": 38510,
+        "totalGrossBrl": 600000,
+        "totalDeductionsBrl": 102661,
+        "netPayoutBrl": 497339
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: R$ 4,500, 30d -> taxable R$ 6,000, INSS R$ 641.51, Redutor R$ 179.75, IRRF R$ 385.10, Net R$ 4,973.39 — 6000 taxable -> INSS 641.51; raw IRRF 564.85 - redutor 179.75 = 385.10"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "5",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 50000,
+        "oneThird": 16667,
+        "taxableGross": 66667,
+        "inssBrl": 5000,
+        "irrfBrl": 0,
+        "netPayoutBrl": 61667
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 5d MIN: R$ 3,000, 5d split -> vacBase R$ 500, taxable R$ 666.67, INSS R$ 50.00, Net R$ 616.67 — CLT Art. 134 §1º min 5d split"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "10",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 100000,
+        "oneThird": 33333,
+        "taxableGross": 133333,
+        "inssBrl": 10000,
+        "irrfBrl": 0,
+        "netPayoutBrl": 123333
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 10d: R$ 3,000, 10d split -> vacBase R$ 1,000, taxable R$ 1,333.33, INSS R$ 100.00, Net R$ 1,233.33 — 10d split in 7.5% INSS bracket"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "6000.00",
+        "vacationDaysTaken": "14",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 280000,
+        "oneThird": 93333,
+        "taxableGross": 373333,
+        "inssBrl": 33660,
+        "irrfBrl": 0,
+        "netPayoutBrl": 339673
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 14d PRIMARY: R$ 6,000, 14d split -> vacBase R$ 2,800, taxable R$ 3,733.33, INSS R$ 336.60, Net R$ 3,396.73 — CLT Art. 134 §1º primary 14d split"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "6000.00",
+        "vacationDaysTaken": "15",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "abonoDays": 10,
+        "vacBase": 300000,
+        "taxableGross": 400000,
+        "abonoBase": 200000,
+        "abonoOneThird": 66667,
+        "abonoTotal": 266667,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "totalGrossBrl": 666667,
+        "netPayoutBrl": 629807
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 15d + ABONO 10d: R$ 6,000, 15d + 10d abono (25d<=30d) -> taxable R$ 4,000, abono R$ 2,666.67, Net R$ 6,298.07 — 15d taken + 10d sold = 25d <= 30d"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "5",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 50000,
+        "taxableGross": 66667,
+        "abonoTotal": 133333,
+        "inssBrl": 5000,
+        "irrfBrl": 0,
+        "totalGrossBrl": 200000,
+        "netPayoutBrl": 195000
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 5d + ABONO 10d: R$ 3,000, 5d + 10d abono -> taxable R$ 666.67, abono R$ 1,333.33, Net R$ 1,950.00 — 5d taken + 10d sold = 15d <= 30d"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "4500.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 300000,
+        "taxableGross": 400000,
+        "abonoTotal": 0,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "netPayoutBrl": 363140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 20d NO ABONO: R$ 4,500, 20d, no abono -> taxable R$ 4,000, abono R$ 0, Net R$ 3,631.40 — 20d split without abono"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3600.00",
+        "vacationDaysTaken": "25",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 300000,
+        "taxableGross": 400000,
+        "abonoTotal": 0,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "netPayoutBrl": 363140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "SPLIT 25d NO ABONO: R$ 3,600, 25d, no abono -> taxable R$ 4,000, Net R$ 3,631.40 — 25d split without abono"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "1621.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 162100,
+        "oneThird": 54033,
+        "taxableGross": 216133,
+        "inssBrl": 17020,
+        "irrfBrl": 0,
+        "netPayoutBrl": 199113
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "2026 MIN WAGE: R$ 1,621.00, 30d -> taxable R$ 2,161.33, INSS R$ 170.20, IRRF R$ 0, Net R$ 1,991.13 — 2026 salário mínimo R$ 1,621.00"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "1215.75",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 162100,
+        "inssBrl": 12158,
+        "irrfBrl": 0,
+        "netPayoutBrl": 149942
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "INSS TIER 1 EDGE: R$ 1,215.75, 30d -> taxable R$ 1,621.00, INSS R$ 121.58 (HALF_UP) — 1621.00 * 7.5% = 121.575 -> 121.58"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "2177.13",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 290284,
+        "inssBrl": 23694,
+        "irrfBrl": 0,
+        "netPayoutBrl": 266590
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "INSS TIER 2 EDGE: R$ 2,177.13, 30d -> taxable R$ 2,902.84, INSS R$ 236.94 — Exact Tier 2 ceiling R$ 2,902.84"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3265.70",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 435427,
+        "inssBrl": 41111,
+        "irrfBrl": 0,
+        "netPayoutBrl": 394316
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "INSS TIER 3 EDGE: R$ 3,265.70, 30d -> taxable R$ 4,354.27, INSS R$ 411.11 — Exact Tier 3 ceiling R$ 4,354.27"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "6356.66",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 847555,
+        "inssBrl": 98809,
+        "irrfBrl": 115032,
+        "totalDeductionsBrl": 213841,
+        "netPayoutBrl": 633714
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "INSS CEILING EXACT: R$ 6,356.66, 30d -> taxable R$ 8,475.55, max INSS R$ 988.09, IRRF R$ 1,150.32, Net R$ 6,337.14 — Exact 2026 INSS ceiling R$ 8,475.55 -> R$ 988.09"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "15000.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 2000000,
+        "inssBrl": 98809,
+        "irrfRedutorBrl": 0,
+        "irrfBrl": 431955,
+        "totalDeductionsBrl": 530764,
+        "netPayoutBrl": 1469236
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "ABOVE INSS CEILING: R$ 15,000, 30d -> taxable R$ 20,000, capped INSS R$ 988.09, IRRF R$ 4,319.55, Net R$ 14,692.36 — INSS capped at R$ 988.09 above R$ 8,475.55"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "30000.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 2666667,
+        "abonoTotal": 1333333,
+        "inssBrl": 98809,
+        "irrfBrl": 615288,
+        "totalGrossBrl": 4000000,
+        "totalDeductionsBrl": 714097,
+        "netPayoutBrl": 3285903
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "HIGH SALARY + ABONO: R$ 30,000, 20d + 10d abono -> taxable R$ 26,666.67, abono R$ 13,333.33, Net R$ 32,859.03 — High salary abono exemption at INSS ceiling"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3750.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 500000,
+        "inssBrl": 50151,
+        "usedSimplified": true,
+        "irrfRedutorBrl": 31289,
+        "irrfBrl": 0,
+        "netPayoutBrl": 449849
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEI 15.270 EXEMPT EDGE: R$ 3,750.00, 30d -> taxable R$ 5,000.00, Redutor R$ 312.89, IRRF R$ 0.00 — Exact R$ 5,000.00 full exemption boundary"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3750.03",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 500004,
+        "inssBrl": 50152,
+        "irrfRedutorBrl": 31289,
+        "irrfBrl": 1,
+        "netPayoutBrl": 449851
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEI 15.270 PHASE-OUT START: R$ 3,750.03, 30d -> taxable R$ 5,000.04, Redutor R$ 312.89, IRRF R$ 0.01 — First centavo above R$ 5,000 triggers R$ 0.01 IRRF"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "5250.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 700000,
+        "inssBrl": 78151,
+        "irrfRedutorBrl": 4660,
+        "irrfBrl": 75475,
+        "totalDeductionsBrl": 153626,
+        "netPayoutBrl": 546374
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEI 15.270 MID PHASE-OUT: R$ 5,250.00, 30d -> taxable R$ 7,000.00, Redutor R$ 46.60, IRRF R$ 754.75, Net R$ 5,463.74 — 978.62 - 0.133145*7000 = 46.60 redutor"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "5512.50",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 735000,
+        "inssBrl": 83051,
+        "irrfRedutorBrl": 0,
+        "irrfBrl": 88413,
+        "totalDeductionsBrl": 171464,
+        "netPayoutBrl": 563536
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEI 15.270 PHASE-OUT END: R$ 5,512.50, 30d -> taxable R$ 7,350.00, Redutor R$ 0.00, IRRF R$ 884.13 — Exact R$ 7,350.00 phase-out end (redutor=0)"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "5514.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 735200,
+        "inssBrl": 83079,
+        "irrfRedutorBrl": 0,
+        "irrfBrl": 88460,
+        "totalDeductionsBrl": 171539,
+        "netPayoutBrl": 563661
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEI 15.270 ABOVE PHASE-OUT: R$ 5,514.00, 30d -> taxable R$ 7,352.00, Redutor R$ 0.00, IRRF R$ 884.60 — Above R$ 7,350 -> zero redutor"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "2550.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 340000,
+        "inssBrl": 29660,
+        "irrfRedutorBrl": 2730,
+        "irrfBrl": 0,
+        "netPayoutBrl": 310340
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "IRRF 7.5% BRACKET EXEMPT: R$ 2,550.00, 30d -> taxable R$ 3,400.00, INSS R$ 296.60, IRRF R$ 0.00 — Raw IRRF R$ 27.30 fully offset by 2026 redutor"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "4500.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "2",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 600000,
+        "inssBrl": 64151,
+        "usedSimplified": false,
+        "irrfBase": 497931,
+        "irrfRedutorBrl": 17975,
+        "irrfBrl": 28083,
+        "netPayoutBrl": 507766
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "DEPENDENTS (2): R$ 4,500, 30d, 2 dep -> IRRF drops from R$ 385.10 to R$ 280.83, Net R$ 5,077.66 — 2 * 189.59 = 379.18 extra IRRF deduction"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "9000.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "true",
+        "dependents": "3",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 800000,
+        "abonoTotal": 400000,
+        "inssBrl": 92151,
+        "irrfBase": 650972,
+        "irrfBrl": 88144,
+        "netPayoutBrl": 1019705
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "DEPENDENTS (3) + ABONO: R$ 9,000, 20d + abono, 3 dep -> IRRF R$ 881.44, Net R$ 10,197.05 — 3 dependents reduce IRRF from 1037.85 to 881.44"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "4500.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "15",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 600000,
+        "inssBrl": 64151,
+        "irrfBase": 251464,
+        "irrfRedutorBrl": 644,
+        "irrfBrl": 0,
+        "netPayoutBrl": 535849
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "DEPENDENTS MAX (15): R$ 4,500, 30d, 15 dep -> IRRF R$ 0.00, Net R$ 5,358.49 — 15 dependents + 2026 redutor zero out IRRF"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3750.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "1",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "taxableGross": 500000,
+        "inssBrl": 50151,
+        "usedSimplified": false,
+        "irrfBase": 430890,
+        "irrfRedutorBrl": 29401,
+        "irrfBrl": 0,
+        "netPayoutBrl": 449849
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "LEGAL VS SIMPLIFIED CROSSOVER: R$ 3,750, 30d, 1 dep -> legal R$ 691.10 > simplified R$ 607.20 — 1 dep flips deduction from simplified to legal"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3000.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "true"
+      },
+      "expected": {
+        "taxableGross": 400000,
+        "advance13Brl": 150000,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "totalGrossBrl": 550000,
+        "netPayoutBrl": 513140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "13TH ADVANCE (50%): R$ 3,000, 30d + 13th -> advance R$ 1,500 untaxed, Net R$ 5,131.40 — Lei 4.749/1965 50% 13th advance exempt at vacation payout"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "9000.00",
+        "vacationDaysTaken": "20",
+        "sell10DaysAbono": "true",
+        "dependents": "0",
+        "advance13thSalary": "true"
+      },
+      "expected": {
+        "taxableGross": 800000,
+        "abonoTotal": 400000,
+        "advance13Brl": 450000,
+        "inssBrl": 92151,
+        "irrfBrl": 103785,
+        "totalGrossBrl": 1650000,
+        "netPayoutBrl": 1454064
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "ABONO + 13TH ADVANCE: R$ 9,000, 20d + abono + 13th -> Total Gross R$ 16,500, Net R$ 14,540.64 — Combined abono + 13th advance both untaxed at vacation"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "4500.00",
+        "vacationDaysTaken": "30",
+        "sell10DaysAbono": "false",
+        "dependents": "1",
+        "advance13thSalary": "true"
+      },
+      "expected": {
+        "taxableGross": 600000,
+        "advance13Brl": 225000,
+        "inssBrl": 64151,
+        "irrfRedutorBrl": 17975,
+        "irrfBrl": 33297,
+        "totalGrossBrl": 825000,
+        "netPayoutBrl": 727552
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "13TH ADVANCE + 1 DEP: R$ 4,500, 30d + 13th + 1 dep -> Net R$ 7,275.52 — 13th advance + 1 dep in linear redutor band"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "3333.33",
+        "vacationDaysTaken": "17",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 188889,
+        "oneThird": 62963,
+        "taxableGross": 251852,
+        "inssBrl": 20235,
+        "irrfBrl": 0,
+        "netPayoutBrl": 231617
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "HALF_UP CENTAVOS SPLIT 17d: R$ 3,333.33, 17d -> vacBase R$ 1,888.89, 1/3 R$ 629.63, INSS R$ 202.35, Net R$ 2,316.17 — Exact HALF_UP centavos rounding on odd split days"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "br-ferias-2026",
+      "input": {
+        "grossMonthlySalaryBrl": "6000.00",
+        "vacationDaysTaken": "15",
+        "sell10DaysAbono": "false",
+        "dependents": "0",
+        "advance13thSalary": "false"
+      },
+      "expected": {
+        "vacBase": 300000,
+        "oneThird": 100000,
+        "taxableGross": 400000,
+        "inssBrl": 36860,
+        "irrfBrl": 0,
+        "netPayoutBrl": 363140
+      },
+      "sourceRefs": [
+        "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+      ],
+      "derivation": [
+        "YEAR-END WINDOW 2026-12-31: R$ 6,000, 15d split -> Net R$ 3,631.40 — Valid on final day of 2026 law window"
+      ]
+    }
+  ]
+}

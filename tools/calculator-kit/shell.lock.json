@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "br-ferias-calc",
+  "defaultLang": "pt-BR",
+  "accent": "#166534",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "5a7574bf00398a240b2e5578474a9547af5ad14fa83fcdff1b0b724cfa5e0690",
+    "site.js": "cd16675bb4b0845aec24b6960d3ff8fcd6322161b2b024368a34c21188897136",
+    "download.js": "b06f13a356051ae6198fae74915160c52d1106cc4eb6fa5111042b7e88569454",
+    "style.css": "0b35fc59961506301eb9b52298f3e9d6710230e60978faebac30f296e4fbd031"
+  }
+}

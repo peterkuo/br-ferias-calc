@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "BR-BRL-FERIAS: Strict positive BRL salary parser (0.01..1000000.00, 2 decimal places / centavos, ungrouped, unsigned)",
+      "regional": true
+    },
+    "salaryField": {
+      "kind": "field",
+      "basis": "Monthly gross salary in BRL (0.01..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "vacationDaysField": {
+      "kind": "field",
+      "basis": "CLT Art. 134 §1º split vacation days taken (integer 5..30)",
+      "regional": true
+    },
+    "sellAbonoField": {
+      "kind": "field",
+      "basis": "CLT Art. 143 10-day Abono Pecuniário enum (false / true)",
+      "regional": true
+    },
+    "dependentsField": {
+      "kind": "field",
+      "basis": "IRRF legal dependents count (integer 0..15)",
+      "regional": true
+    },
+    "advance13Field": {
+      "kind": "field",
+      "basis": "Lei 4.749/1965 50% 13th salary advance enum (false / true)",
+      "regional": true
+    },
+    "irrf5000ExemptionCliff": {
+      "kind": "boundary",
+      "basis": "Lei 15.270/2025 full IRRF exemption up to R$ 5,000.00 taxable gross (salary R$ 3,750.00 * 4/3 = R$ 5,000.00 -> IRRF R$ 0.00; R$ 3,750.03 -> R$ 5,000.04 -> IRRF R$ 0.01)",
+      "regional": true
+    },
+    "inssCeilingCliff": {
+      "kind": "boundary",
+      "basis": "2026 INSS Portaria 13/2026 ceiling at R$ 8,475.55 taxable gross (salary R$ 6,356.66 -> max INSS R$ 988.09)",
+      "regional": true
+    }
+  }
+}
